@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dashboard — Bawz Ledger</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- ── MOBILE HEADER ── -->
+  <div class="mobile-header">
+    <div class="mobile-header-brand">
+      <div class="brand-logo">BL</div>
+      <div class="brand-name">Bawz Ledger</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar" id="mob-avatar" style="width:28px;height:28px;font-size:10px">M</div>
+    </div>
+  </div>
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">BL</div>
+      <div class="brand-name">Bawz Ledger</div>
+    </div>
+    <div class="nav-section">My Account</div>
+    <button class="nav-item" onclick="showPage('profile')" data-page="profile" style="margin-top:4px">
+        <span class="nav-icon">👤</span><span>Profile</span>
+      </button>
+    <button class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+      <span class="nav-icon">◈</span><span>Dashboard</span>
+    </button>
+    <button class="nav-item" onclick="showPage('sessions')" data-page="sessions">
+      <span class="nav-icon">◷</span><span>My Sessions</span>
+    </button>
+    <button class="nav-item" onclick="showPage('activity')" data-page="activity">
+      <span class="nav-icon">⚡</span><span>Activity Status</span>
+    </button>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar" id="sidebar-avatar">M</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-name">Member</div>
+          <div class="user-role">Team Member</div>
+        </div>
+        <button class="logout-btn" onclick="confirmLogout()" title="Logout">⏏</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── BOTTOM NAV (mobile) ── -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="bottom-nav-item active" onclick="showPage('dashboard')" data-bpage="dashboard">
+        <span class="bnav-icon">◈</span><span>Home</span>
+      </button>
+      <button class="bottom-nav-item" onclick="showPage('sessions')" data-bpage="sessions">
+        <span class="bnav-icon">◷</span><span>Sessions</span>
+      </button>
+      <button class="bottom-nav-item" onclick="showPage('activity')" data-bpage="activity">
+        <span class="bnav-icon">⚡</span><span>Status</span>
+      </button>
+      <button class="bottom-nav-item" onclick="showPage('profile')" data-bpage="profile">
+        <span class="bnav-icon">👤</span><span>Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <main class="main-content">
+
+    <!-- ════ DASHBOARD ════ -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div><div class="page-title" id="welcome-title">My Dashboard</div><div class="page-sub">Your training and payment summary</div></div>
+        <div id="status-chip"></div>
+      </div>
+      <div class="stats-grid" id="my-stats"></div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Sessions</div>
+          <button class="btn-sm btn-ghost" onclick="showPage('sessions')">View All →</button>
+        </div>
+        <div id="recent-sessions"></div>
+      </div>
+    </div>
+
+    <!-- ════ MY SESSIONS ════ -->
+    <div id="page-sessions" class="page">
+      <div class="page-header">
+        <div><div class="page-title">My Sessions</div><div class="page-sub">All sessions you were charged for</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="filter-bar">
+            <input type="text" class="search-input" placeholder="Search date…" id="s-search" oninput="renderMySessions()">
+            <select class="filter-select" id="s-status-filter" onchange="renderMySessions()">
+              <option value="">All</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="paid">Paid</option>
+            </select>
+            <select class="filter-select" id="s-month-filter" onchange="renderMySessions()">
+              <option value="">All Months</option>
+            </select>
+          </div>
+        </div>
+        <div id="my-sessions-list"></div>
+      </div>
+    </div>
+
+    <!-- ════ ACTIVITY STATUS ════ -->
+    <div id="page-activity" class="page">
+      <div class="page-header">
+        <div><div class="page-title">Activity Status</div><div class="page-sub">Request to go active or inactive</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start" class="profile-layout">
+        <div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:1.25rem">Current Status</div>
+            <div id="current-status-display" style="text-align:center;padding:1.5rem 0"></div>
+            <div id="pending-request-info"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:1rem">Request Status Change</div>
+            <div id="request-form-wrap">
+              <div class="field">
+                <label>New Status</label>
+                <select id="req-status">
+                  <option value="inactive">Inactive — taking a break</option>
+                  <option value="active">Active — returning to training</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Reason (optional)</label>
+                <input type="text" id="req-reason" placeholder="e.g. Injured, vacation, exams…">
+              </div>
+              <div id="req-alert"></div>
+              <button class="btn-sm btn-accent" style="width:100%;justify-content:center;padding:10px" onclick="confirmStatusRequest()">Submit Request</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:0.75rem">ℹ How It Works</div>
+            <div style="color:var(--muted);font-size:13px;line-height:1.8">
+              <p>• <strong style="color:var(--text)">Active</strong> — You are charged for new training sessions.</p>
+              <p>• <strong style="color:var(--text)">Inactive</strong> — You are not charged for new sessions.</p>
+              <p>• Status changes require <strong style="color:var(--accent)">Finance Admin approval</strong> before taking effect.</p>
+              <p>• Past sessions are not affected.</p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:1rem">Status History</div>
+          <div id="activity-history-wrap"><div class="table-loading">Loading…</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ PROFILE ════ -->
+    <div id="page-profile" class="page">
+      <div class="page-header">
+        <div><div class="page-title">My Profile</div><div class="page-sub">Account details and settings</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem" class="profile-layout">
+        <div>
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:1.5rem">
+              <div class="profile-avatar-lg" id="profile-avatar-lg">M</div>
+              <div>
+                <div style="font-size:18px;font-weight:600" id="profile-fullname">—</div>
+                <div style="margin-top:4px"><span class="badge badge-info">Member</span></div>
+              </div>
+            </div>
+            <div class="profile-section-title">Account Info</div>
+            <div class="profile-info-row">
+              <div class="profile-info-label">Full Name</div>
+              <div class="profile-info-value" id="profile-name-val" style="font-family:var(--font);font-size:13px">—</div>
+            </div>
+              <div class="profile-info-row">
+                <div class="profile-info-label">Username</div>
+                <div class="profile-info-value" id="profile-username-val" style="font-family:var(--mono);font-size:13px">—</div>
+              </div>
+            <div class="profile-info-row">
+              <div class="profile-info-label">User ID</div>
+              <div class="profile-info-value" id="profile-id-val" style="font-size:10px;letter-spacing:0.02em">—</div>
+            </div>
+            <div class="profile-info-row">
+              <div class="profile-info-label">Activity Status</div>
+              <div class="profile-info-value" id="profile-status-val" style="font-family:var(--font)">—</div>
+            </div>
+            <div style="margin-top:1.25rem">
+              <button class="btn-sm btn-danger-sm" style="width:100%;justify-content:center;padding:10px" onclick="confirmLogout()">⏏ Sign Out</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="profile-section-title">Change Password</div>
+            <div class="field"><label>Current Password</label><input type="password" id="pw-current" placeholder="••••••••"></div>
+            <div class="field"><label>New Password</label><input type="password" id="pw-new" placeholder="••••••••"></div>
+            <div class="field"><label>Confirm New Password</label><input type="password" id="pw-confirm" placeholder="••••••••"></div>
+            <div id="pw-alert"></div>
+            <button class="btn-sm btn-accent" style="width:100%;justify-content:center;padding:10px;margin-top:4px" onclick="changePassword()">Update Password</button>
+          </div>
+
+          <div class="card" style="margin-top:1.25rem">
+            <div class="profile-section-title">Change Username</div>
+            <div class="field">
+              <label>New Username</label>
+              <input type="text" id="un-new" placeholder="new_username" autocapitalize="none" spellcheck="false"
+                oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')">
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">3–30 characters. Lowercase, numbers, underscores.</div>
+            </div>
+            <div id="un-alert"></div>
+            <button class="btn-sm btn-accent" style="width:100%;justify-content:center;padding:10px;margin-top:4px" onclick="changeUsername()">Update Username</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── CONFIRM MODAL ── -->
+<div class="modal-overlay confirm-overlay" id="modal-confirm">
+  <div class="modal confirm-modal">
+    <div class="modal-body" style="padding:28px 24px 24px">
+      <div class="confirm-icon" id="confirm-icon">⚠️</div>
+      <div class="confirm-title" id="confirm-title">Are you sure?</div>
+      <div class="confirm-desc"  id="confirm-desc">This action cannot be undone.</div>
+      <div class="confirm-actions">
+        <button class="btn-sm btn-ghost" onclick="closeModal('modal-confirm')">Cancel</button>
+        <button class="btn-sm btn-danger-sm" id="confirm-ok-btn" onclick="confirmOk()">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let currentUser = null;
+let _mySessions = [];
+
+const ini  = n => (n||'?').split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
+const fmt  = v => '₱'+parseFloat(v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}) : '—';
+const fmtDt   = d => d ? new Date(d).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+const monthOf = d => d ? new Date(d+'T00:00:00').toLocaleDateString('en-PH',{month:'short',year:'numeric'}) : '';
+
+let _toast;
+function showToast(msg,type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.style.borderLeft=type==='success'?'3px solid var(--success)':type==='error'?'3px solid var(--danger)':'3px solid var(--accent)';
+  el.classList.add('show');
+  clearTimeout(_toast);
+  _toast=setTimeout(()=>el.classList.remove('show'),3200);
+}
+
+function openModal(id){ const el=document.getElementById(id); if(el){el.classList.add('open');document.body.style.overflow='hidden';} }
+function closeModal(id){ const el=document.getElementById(id); if(el){el.classList.remove('open');document.body.style.overflow='';} }
+
+async function doLogout(){ await fetch('/api/auth/logout',{method:'POST'}); location.href='/login'; }
+
+function buildMonthOptions(dates,selId){
+  const sel=document.getElementById(selId); if(!sel) return;
+  const cur=sel.value;
+  sel.querySelectorAll('[data-dyn]').forEach(o=>o.remove());
+  [...new Set(dates.map(d=>d.slice(0,7)))].sort().reverse().forEach(m=>{
+    const o=document.createElement('option');
+    o.value=m; o.setAttribute('data-dyn','1');
+    o.textContent=monthOf(m+'-01');
+    sel.appendChild(o);
+  });
+  if(cur) sel.value=cur;
+}
+
+// ══════════════════════════════════════════════
+//  CONFIRM MODAL SYSTEM
+// ══════════════════════════════════════════════
+let _confirmCallback = null;
+
+function showConfirm({ icon='⚠️', iconType='warning', title='Are you sure?', desc='This action cannot be undone.', okLabel='Confirm', okClass='btn-danger-sm', onOk }) {
+  const iconEl = document.getElementById('confirm-icon');
+  iconEl.textContent = icon;
+  iconEl.className = `confirm-icon ${iconType}`;
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-desc').textContent = desc;
+  const btn = document.getElementById('confirm-ok-btn');
+  btn.textContent = okLabel;
+  btn.className = `btn-sm ${okClass}`;
+  _confirmCallback = onOk;
+  openModal('modal-confirm');
+}
+
+function confirmOk() {
+  closeModal('modal-confirm');
+  if(_confirmCallback) _confirmCallback();
+  _confirmCallback = null;
+}
+
+function confirmLogout() {
+  showConfirm({
+    icon: '⏏', iconType: 'info',
+    title: 'Sign Out?',
+    desc: 'You will be logged out of Bawz Ledger.',
+    okLabel: 'Sign Out', okClass: 'btn-ghost',
+    onOk: doLogout
+  });
+}
+
+function confirmStatusRequest() {
+  const status = document.getElementById('req-status').value;
+  const reason = document.getElementById('req-reason').value.trim();
+  const goingInactive = status === 'inactive';
+  showConfirm({
+    icon: goingInactive ? '⚫' : '🟢',
+    iconType: goingInactive ? 'warning' : 'success',
+    title: `Request ${goingInactive ? 'Inactive' : 'Active'} Status?`,
+    desc: goingInactive
+      ? 'You will stop being charged for new training sessions once approved.'
+      : 'You will be charged for upcoming training sessions once approved.',
+    okLabel: 'Submit Request',
+    okClass: goingInactive ? 'btn-warn-sm' : 'btn-success-sm',
+    onOk: submitStatusRequest
+  });
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.bottom-nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelector(`[data-page="${name}"]`)?.classList.add('active');
+  document.querySelector(`[data-bpage="${name}"]`)?.classList.add('active');
+  ({dashboard:loadDashboard,sessions:loadMySessions,activity:loadActivity,profile:loadProfile})[name]?.();
+}
+
+// ══ DASHBOARD ══
+async function loadDashboard(){
+  const res=await fetch('/api/member/my/summary');
+  const {data}=await res.json();
+
+  document.getElementById('status-chip').innerHTML=`<span class="badge ${data.current_status==='active'?'badge-success':'badge-muted'}">${data.current_status==='active'?'🟢':'⚫'} ${data.current_status}</span>`;
+
+  document.getElementById('my-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Total Debt</div><div class="stat-value danger">${fmt(data.total_debt)}</div><div class="stat-sub">${data.unpaid_sessions} unpaid</div></div>
+    <div class="stat-card"><div class="stat-label">Total Paid</div><div class="stat-value success">${fmt(data.total_paid_amount)}</div><div class="stat-sub">${data.paid_sessions} sessions</div></div>
+    <div class="stat-card"><div class="stat-label">My Sessions</div><div class="stat-value accent">${data.total_sessions}</div></div>
+    <div class="stat-card"><div class="stat-label">Status</div>
+      <div class="stat-value" style="font-size:14px;margin-top:4px">
+        <span class="badge ${data.current_status==='active'?'badge-success':'badge-muted'}">${data.current_status}</span>
+        ${data.pending_request?'<div style="font-size:10px;color:var(--warning);margin-top:4px">Pending change request</div>':''}
+      </div>
+      <div class="stat-sub"><span onclick="showPage(\'activity\')" style="cursor:pointer;color:var(--accent)">Manage →</span></div>
+    </div>
+  `;
+
+  _mySessions = data.attendees||[];
+  const recent = _mySessions.slice(0,5);
+  document.getElementById('recent-sessions').innerHTML=recent.length?`
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Date</th><th>Fee</th><th>Status</th></tr></thead>
+      <tbody>${recent.map(a=>`<tr>
+        <td style="font-family:var(--mono);font-size:12px">${fmtDate(a.training_sessions?.session_date)}</td>
+        <td style="font-family:var(--mono)">${fmt(a.fee_amount)}</td>
+        <td><span class="badge badge-${a.payment_status==='paid'?'success':'danger'}">${a.payment_status}</span></td>
+      </tr>`).join('')}</tbody>
+    </table></div>`
+    :`<div class="empty-state"><div class="empty-icon">◷</div><div class="empty-text">No sessions yet</div></div>`;
+}
+
+// ══ SESSIONS ══
+async function loadMySessions(){
+  const res=await fetch('/api/member/my/summary');
+  const {data}=await res.json();
+  _mySessions=data.attendees||[];
+  buildMonthOptions(_mySessions.map(a=>a.training_sessions?.session_date||'').filter(Boolean),'s-month-filter');
+  renderMySessions();
+}
+
+function renderMySessions(){
+  const q=document.getElementById('s-search').value.toLowerCase();
+  const sf=document.getElementById('s-status-filter').value;
+  const mf=document.getElementById('s-month-filter').value;
+
+  let list=_mySessions;
+  if(sf) list=list.filter(a=>a.payment_status===sf);
+  if(mf) list=list.filter(a=>(a.training_sessions?.session_date||'').startsWith(mf));
+  if(q)  list=list.filter(a=>fmtDate(a.training_sessions?.session_date).toLowerCase().includes(q)||(a.training_sessions?.session_date||'').includes(q));
+
+  document.getElementById('my-sessions-list').innerHTML=list.length?`
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Date</th><th>Fee</th><th>Status</th><th>Paid At</th></tr></thead>
+      <tbody>${list.map(a=>`<tr>
+        <td style="font-family:var(--mono);font-size:12px">${fmtDate(a.training_sessions?.session_date)}</td>
+        <td style="font-family:var(--mono)">${fmt(a.fee_amount)}</td>
+        <td><span class="badge badge-${a.payment_status==='paid'?'success':'danger'}">${a.payment_status}</span></td>
+        <td style="font-size:11px;color:var(--muted)">${a.paid_at?fmtDt(a.paid_at):'—'}</td>
+      </tr>`).join('')}
+      </tbody>
+    </table></div>`
+    :`<div class="empty-state"><div class="empty-text">No sessions match filters</div></div>`;
+}
+
+// ══ ACTIVITY ══
+async function loadActivity(){
+  const [sumRes, histRes, reqRes] = await Promise.all([
+    fetch('/api/member/my/summary'),
+    fetch('/api/member/my/activity'),
+    fetch('/api/member/my/status-requests')
+  ]);
+  const {data:sum} = await sumRes.json();
+  const {data:hist} = await histRes.json();
+  const {data:reqs} = await reqRes.json();
+
+  const status = sum.current_status;
+  const pending = sum.pending_request;
+
+  document.getElementById('current-status-display').innerHTML=`
+    <div style="font-size:44px;margin-bottom:0.75rem;opacity:${status==='active'?'1':'0.4'}">${status==='active'?'🟢':'⚫'}</div>
+    <div style="font-size:20px;font-weight:600">${status.charAt(0).toUpperCase()+status.slice(1)}</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:4px">${status==='active'?'You are included in training sessions':'You are on a break from training'}</div>
+  `;
+
+  const infoDiv = document.getElementById('pending-request-info');
+  if(pending){
+    infoDiv.innerHTML=`<div style="background:var(--warning-dim);border:1px solid rgba(255,188,75,0.3);border-radius:var(--r);padding:12px 14px;font-size:13px;color:var(--warning);margin-top:0.75rem">
+      ⏳ You have a pending request to go <strong>${pending.requested_status}</strong>. Awaiting admin approval.
+    </div>`;
+    document.getElementById('request-form-wrap').innerHTML=`<div style="color:var(--muted);font-size:13px">You already have a pending request. Wait for it to be reviewed before submitting another.</div>`;
+  } else {
+    infoDiv.innerHTML='';
+    document.getElementById('req-status').value = status==='active'?'inactive':'active';
+  }
+
+  const wrap = document.getElementById('activity-history-wrap');
+  if(!hist||!hist.length){
+    wrap.innerHTML='<div style="color:var(--muted);font-size:13px">No status changes recorded yet.</div>';
+  } else {
+    wrap.innerHTML=`
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Status</th><th>Reason</th><th>Start</th><th>End</th></tr></thead>
+          <tbody>
+            ${hist.map((h,i)=>`<tr>
+              <td style="font-family:var(--mono);color:var(--muted)">${hist.length-i}</td>
+              <td><span class="badge badge-${h.status==='active'?'success':'muted'}">${h.status}</span></td>
+              <td style="color:var(--muted)">${h.notes||'—'}</td>
+              <td style="font-family:var(--mono);font-size:11px">${fmtDate(h.effective_from)}</td>
+              <td style="font-family:var(--mono);font-size:11px">${h.end_date?fmtDate(h.end_date):'<span style="color:var(--success)">Current</span>'}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:1.25rem">
+        <div style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.75rem">Request History</div>
+        ${reqs&&reqs.length?`<div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Requested</th><th>Reason</th><th>Submitted</th><th>Decision</th></tr></thead>
+          <tbody>
+            ${reqs.map(r=>`<tr>
+              <td><span class="badge badge-${r.requested_status==='active'?'success':'muted'}">${r.requested_status}</span></td>
+              <td style="color:var(--muted)">${r.reason||'—'}</td>
+              <td style="font-family:var(--mono);font-size:11px">${fmtDate(r.created_at)}</td>
+              <td><span class="badge badge-${r.approval_status==='approved'?'success':r.approval_status==='rejected'?'danger':'warning'}">${r.approval_status}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table></div>` : '<div style="color:var(--muted);font-size:13px">No request history.</div>'}
+      </div>
+    `;
+  }
+}
+
+async function submitStatusRequest(){
+  const alertEl=document.getElementById('req-alert'); alertEl.innerHTML='';
+  const requested_status=document.getElementById('req-status').value;
+  const reason=document.getElementById('req-reason').value.trim();
+  const res=await fetch('/api/member/my/status-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requested_status,reason})});
+  const data=await res.json();
+  if(data.error){alertEl.innerHTML=`<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">${data.error}</div>`;return;}
+  showToast(data.message,'success');
+  document.getElementById('req-reason').value='';
+  alertEl.innerHTML='';
+  loadActivity();
+}
+
+// ══ PROFILE ══
+async function loadProfile(){
+  if (!currentUser) return;
+  document.getElementById('profile-avatar-lg').textContent = ini(currentUser.full_name);
+  document.getElementById('profile-fullname').textContent  = currentUser.full_name;
+  document.getElementById('profile-name-val').textContent  = currentUser.full_name;
+  document.getElementById('profile-id-val').textContent    = currentUser.id;
+  const unEl = document.getElementById('profile-username-val');
+  if (unEl) unEl.textContent = currentUser.username || '—';
+
+  // Load current status
+  try {
+    const {data} = await fetch('/api/member/my/summary').then(r=>r.json());
+    const statusEl = document.getElementById('profile-status-val');
+    if(statusEl) statusEl.innerHTML = `<span class="badge ${data.current_status==='active'?'badge-success':'badge-muted'}">${data.current_status}</span>`;
+  } catch(e){}
+}
+
+async function changeUsername() {
+  const alertEl = document.getElementById('un-alert');
+  alertEl.innerHTML = '';
+  const new_username = document.getElementById('un-new').value.trim();
+  if (!new_username) {
+    alertEl.innerHTML = '<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">Username required.</div>'; return;
+  }
+  const res = await fetch('/api/auth/change-username', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ new_username })
+  });
+  const data = await res.json();
+  if (data.error) {
+    alertEl.innerHTML = `<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">${data.error}</div>`; return;
+  }
+  showToast('Username updated', 'success');
+  document.getElementById('un-new').value = '';
+  alertEl.innerHTML = '';
+  // Refresh user info from server
+  const { user } = await fetch('/api/auth/me').then(r => r.json());
+  if (user) { currentUser = user; loadProfile(); }
+}
+
+async function changePassword() {
+  const alertEl = document.getElementById('pw-alert');
+  alertEl.innerHTML = '';
+  const current = document.getElementById('pw-current').value;
+  const newPw   = document.getElementById('pw-new').value;
+  const confirm = document.getElementById('pw-confirm').value;
+
+  if(!current || !newPw || !confirm) {
+    alertEl.innerHTML='<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">All fields are required.</div>'; return;
+  }
+  if(newPw !== confirm) {
+    alertEl.innerHTML='<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">New passwords do not match.</div>'; return;
+  }
+  if(newPw.length < 6) {
+    alertEl.innerHTML='<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">Password must be at least 6 characters.</div>'; return;
+  }
+
+  const res = await fetch('/api/auth/change-password', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ current_password: current, new_password: newPw })
+  });
+  const data = await res.json();
+  if(data.error) { alertEl.innerHTML=`<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">${data.error}</div>`; return; }
+
+  showToast('Password updated successfully', 'success');
+  document.getElementById('pw-current').value='';
+  document.getElementById('pw-new').value='';
+  document.getElementById('pw-confirm').value='';
+  alertEl.innerHTML='';
+}
+
+async function init(){
+  const {user}=await fetch('/api/auth/me').then(r=>r.json());
+  if(!user) return location.href='/login';
+  currentUser=user;
+  document.getElementById('sidebar-name').textContent=user.full_name;
+  document.getElementById('sidebar-avatar').textContent=ini(user.full_name);
+  document.getElementById('mob-avatar').textContent=ini(user.full_name);
+  document.getElementById('welcome-title').textContent=`Hey, ${user.full_name.split(' ')[0]} 👋`;
+  loadDashboard();
+}
+
+init();
+</script>
+</body>
+</html>

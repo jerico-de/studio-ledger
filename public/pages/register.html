@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+  <div style="width:100%;max-width:400px">
+    <div class="auth-card">
+      <div class="auth-logo">Bawz Ledger</div>
+      <div class="auth-tagline">Request access to the team ledger</div>
+      <div style="background:var(--info-dim);border:1px solid rgba(95,168,255,0.2);border-radius:var(--r);padding:10px 13px;font-size:12px;color:var(--info);margin-bottom:1.25rem">
+        ℹ Your account requires finance admin approval before you can log in.
+      </div>
+      <div id="alert-box"></div>
+      <div class="field"><label>Full Name</label><input type="text" id="full_name" placeholder="Your full name"></div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="username" placeholder="e.g. juan_dela_cruz" autocapitalize="none" spellcheck="false"
+          oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')">
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">3–30 characters. Lowercase letters, numbers, underscores only.</div>
+      </div>
+      <div class="field"><label>Password</label><input type="password" id="password" placeholder="Create a password"></div>
+      <button class="btn-primary" onclick="register()">Submit Request</button>
+      <div style="text-align:center;margin-top:1rem;font-size:13px;color:var(--muted)">
+        Already approved? <a href="/login" style="color:var(--accent)">Sign In</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    async function register() {
+      const full_name = document.getElementById('full_name').value.trim();
+      const username  = document.getElementById('username').value.trim();
+      const password  = document.getElementById('password').value;
+      const box = document.getElementById('alert-box');
+      box.innerHTML = '';
+      const res = await fetch('/api/auth/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ full_name, username, password })
+      });
+      const data = await res.json();
+      if (data.error) box.innerHTML = `<div class="auth-msg error">${data.error}</div>`;
+      else {
+        box.innerHTML = `<div class="auth-msg success">${data.message}</div>`;
+        setTimeout(() => location.href = '/pending', 2000);
+      }
+    }
+  </script>
+</body>
+</html>

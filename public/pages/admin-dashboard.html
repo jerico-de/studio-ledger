@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance Dashboard — Bawz Collections</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- ── MOBILE HEADER ── -->
+  <div class="mobile-header">
+    <div class="mobile-header-brand">
+      <div class="brand-logo">BL</div>
+      <div class="brand-name">Bawz Ledger</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar" id="mob-avatar" style="width:28px;height:28px;font-size:10px">FA</div>
+    </div>
+  </div>
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">BL</div>
+      <div class="brand-name">Bawz Ledger</div>
+    </div>
+    <div class="nav-section">Account</div>
+    <button class="nav-item" onclick="showPage('profile')" data-page="profile" style="margin-top:4px">
+        <span class="nav-icon">👤</span><span>Profile</span>
+      </button>
+    <div class="nav-section">Main</div>
+    <button class="nav-item active" onclick="showPage('overview')" data-page="overview">
+      <span class="nav-icon">◈</span><span>Overview</span>
+    </button>
+    <button class="nav-item" onclick="showPage('sessions')" data-page="sessions">
+      <span class="nav-icon">◷</span><span>Sessions</span>
+    </button>
+    <button class="nav-item" onclick="showPage('members')" data-page="members">
+      <span class="nav-icon">◎</span><span>Members</span>
+    </button>
+    <button class="nav-item" onclick="showPage('wallet')" data-page="wallet">
+      <span class="nav-icon">◈</span><span>Wallet</span>
+    </button>
+    <div class="nav-section">Admin</div>
+    <button class="nav-item" onclick="showPage('approvals')" data-page="approvals">
+      <span class="nav-icon">◉</span><span>Approvals</span>
+      <span class="nav-badge hidden" id="notif-badge">0</span>
+    </button>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar" id="sidebar-avatar">FA</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-name">Admin</div>
+          <div class="user-role">Finance Admin</div>
+        </div>
+        <button class="logout-btn" onclick="confirmLogout()" title="Logout">⏏</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── BOTTOM NAV (mobile) ── -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="bottom-nav-item active" onclick="showPage('overview')" data-bpage="overview">
+        <span class="bnav-icon">◈</span><span>Overview</span>
+      </button>
+      <button class="bottom-nav-item" onclick="showPage('sessions')" data-bpage="sessions">
+        <span class="bnav-icon">◷</span><span>Sessions</span>
+      </button>
+      <button class="bottom-nav-item" onclick="showPage('members')" data-bpage="members">
+        <span class="bnav-icon">◎</span><span>Members</span>
+      </button>
+      <button class="bottom-nav-item" onclick="showPage('wallet')" data-bpage="wallet">
+        <span class="bnav-icon">◈</span><span>Wallet</span>
+      </button>
+      <button class="bottom-nav-item" onclick="showPage('approvals')" data-bpage="approvals">
+        <span class="bnav-icon">◉</span><span>Approvals</span>
+        <span class="bnav-badge hidden" id="mob-notif-badge">0</span>
+      </button>
+      <button class="bottom-nav-item" onclick="showPage('profile')" data-bpage="profile">
+        <span class="bnav-icon">👤</span><span>Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <main class="main-content">
+
+    <!-- ════ OVERVIEW ════ -->
+    <div id="page-overview" class="page active">
+      <div class="page-header">
+        <div><div class="page-title">Overview</div><div class="page-sub">Finance summary at a glance</div></div>
+        <div class="filter-bar">
+          <select class="filter-select" id="ov-month-filter" onchange="renderOverview()">
+            <option value="">All Time</option>
+          </select>
+        </div>
+      </div>
+      <div class="stats-grid" id="ov-stats"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Recent Sessions</div>
+            <button class="btn-sm btn-ghost" onclick="showPage('sessions')">View All →</button>
+          </div>
+          <div id="ov-recent-sessions"><div class="table-loading">Loading…</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Members with Debt</div>
+            <button class="btn-sm btn-ghost" onclick="showPage('members')">View All →</button>
+          </div>
+          <div id="ov-debt-members"><div class="table-loading">Loading…</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ SESSIONS ════ -->
+    <div id="page-sessions" class="page">
+      <div class="page-header">
+        <div><div class="page-title">Training Sessions</div><div class="page-sub">Calendar view — click a date to add or review</div></div>
+      </div>
+      <div class="sessions-layout">
+        <div>
+          <div class="card" style="margin-bottom:1.25rem">
+            <div class="cal-nav">
+              <button class="icon-btn" onclick="calPrev()">‹</button>
+              <div class="cal-month-label" id="cal-label"></div>
+              <button class="icon-btn" onclick="calNext()">›</button>
+            </div>
+            <div class="cal-day-labels">
+              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span>
+              <span>Th</span><span>Fr</span><span>Sa</span>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Sessions</div>
+              <div class="filter-bar">
+                <input type="text" class="search-input" placeholder="Search…" id="sess-search" oninput="renderSessionList()" style="width:140px">
+                <select class="filter-select" id="sess-month-filter" onchange="renderSessionList()">
+                  <option value="">All Months</option>
+                </select>
+                <select class="filter-select" id="sess-fee-filter" onchange="renderSessionList()">
+                  <option value="">All Types</option>
+                  <option value="fixed">Fixed</option>
+                  <option value="split">Split</option>
+                </select>
+              </div>
+            </div>
+            <div class="sessions-list-wrap" id="sessions-list"></div>
+          </div>
+        </div>
+
+        <div class="session-panel-card" id="session-panel">
+          <div id="panel-no-date" style="text-align:center;padding:3rem 1rem">
+            <div style="font-size:36px;margin-bottom:0.75rem;opacity:0.3">◷</div>
+            <div style="color:var(--muted);font-size:13px">Select a date on the calendar<br>or click a session to view</div>
+          </div>
+
+          <div id="panel-new-session" class="hidden">
+            <div class="session-date-label" id="panel-date-label"></div>
+            <div class="field"><label>Session Title</label><input type="text" id="s-title" placeholder="e.g. Wednesday Training"></div>
+            <div class="fee-type-tabs">
+              <button class="fee-type-tab active" onclick="setFeeType('fixed',this)">Fixed Rate</button>
+              <button class="fee-type-tab" onclick="setFeeType('split',this)">Split Rent</button>
+            </div>
+            <div id="fixed-wrap" class="field"><label>Fee per Member (₱)</label><input type="number" id="s-fixed" placeholder="150"></div>
+            <div id="split-wrap" class="hidden">
+              <div class="field"><label>Total Rent (₱)</label><input type="number" id="s-rent" placeholder="2500"></div>
+              <div class="fee-split-note">Split among <strong id="active-count">—</strong> active members</div>
+            </div>
+            <div class="field"><label>Notes (optional)</label><input type="text" id="s-notes" placeholder="Any notes"></div>
+            <div id="panel-alert"></div>
+            <button class="btn-sm btn-accent" style="width:100%;justify-content:center;padding:10px" onclick="createSession()">+ Create Session</button>
+          </div>
+
+          <div id="panel-view-session" class="hidden">
+            <div class="session-date-label" id="view-date-label"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+              <div style="font-size:16px;font-weight:600" id="view-title"></div>
+              <button class="btn-sm btn-danger-sm" onclick="confirmDeleteSession()">Delete</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:1rem">
+              <div class="modal-stat"><div class="modal-stat-val accent" id="view-fee"></div><div class="modal-stat-label">Fee/Member</div></div>
+              <div class="modal-stat"><div class="modal-stat-val success" id="view-paid-count"></div><div class="modal-stat-label">Paid</div></div>
+              <div class="modal-stat"><div class="modal-stat-val danger" id="view-unpaid-count"></div><div class="modal-stat-label">Unpaid</div></div>
+            </div>
+            <div class="members-section-label">Attendance & Payments</div>
+            <div class="members-checklist" id="view-attendees"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ MEMBERS ════ -->
+    <div id="page-members" class="page">
+      <div class="page-header">
+        <div><div class="page-title">Members</div><div class="page-sub">Payments, debts, and activity status</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">All Members</div>
+          <div class="filter-bar">
+            <input type="text" class="search-input" placeholder="Search…" id="m-search" oninput="renderMembers()">
+            <select class="filter-select" id="m-activity-filter" onchange="renderMembers()">
+              <option value="">All Activity</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            <select class="filter-select" id="m-debt-filter" onchange="renderMembers()">
+              <option value="">All Debt</option>
+              <option value="has_debt">Has Debt</option>
+              <option value="clear">Clear</option>
+            </select>
+            <select class="filter-select" id="m-role-filter" onchange="renderMembers()">
+              <option value="">All Roles</option>
+              <option value="member">Member</option>
+              <option value="finance_admin">Finance Admin</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>Member</th><th>Role</th><th>Activity</th>
+              <th>Sessions</th><th>Paid</th><th>Debt</th><th>Action</th>
+            </tr></thead>
+            <tbody id="members-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ WALLET ════ -->
+    <div id="page-wallet" class="page">
+      <div class="page-header">
+        <div><div class="page-title">Team Wallet</div><div class="page-sub">Track team income and expenses</div></div>
+      </div>
+      <div class="stats-grid" id="wallet-stats"></div>
+      <div class="expenses-layout">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title" style="margin-bottom:1rem">Add Transaction</div>
+          <div class="entry-type-tabs">
+            <button class="entry-type-tab active" data-etype="income" onclick="setTxType('income',this)">Income</button>
+            <button class="entry-type-tab" data-etype="expense" onclick="setTxType('expense',this)">Expense</button>
+          </div>
+          <div class="field"><label>Category</label><input type="text" id="tx-category" placeholder="Studio Rent, Costume…"></div>
+          <div class="field"><label>Description</label><input type="text" id="tx-desc" placeholder="Brief description"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="field"><label>Amount (₱)</label><input type="number" id="tx-amount" placeholder="0"></div>
+            <div class="field"><label>Date</label><input type="date" id="tx-date"></div>
+          </div>
+          <div id="tx-alert"></div>
+          <button class="btn-sm btn-accent" style="width:100%;justify-content:center;padding:10px" onclick="addTransaction()">Save Transaction</button>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-header">
+            <div class="card-title">Transactions</div>
+            <div class="filter-bar">
+              <select class="filter-select" id="tx-type-filter" onchange="loadWallet()">
+                <option value="">All Types</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+              <select class="filter-select" id="tx-month-filter" onchange="loadWallet()">
+                <option value="">All Months</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount</th><th></th></tr></thead>
+              <tbody id="wallet-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ APPROVALS ════ -->
+    <div id="page-approvals" class="page">
+      <div class="page-header">
+        <div><div class="page-title">Approvals</div><div class="page-sub">Account approvals and status change requests</div></div>
+      </div>
+      <div class="card" style="margin-bottom:1.25rem">
+        <div class="card-header"><div class="card-title">⏳ Pending Account Requests</div></div>
+        <div id="pending-accounts-list"></div>
+      </div>
+      <div class="card" style="margin-bottom:1.25rem">
+        <div class="card-header">
+          <div class="card-title">⚡ Status Change Requests</div>
+          <div class="filter-bar">
+            <select class="filter-select" id="scr-filter" onchange="loadStatusRequests()">
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="all">All</option>
+            </select>
+          </div>
+        </div>
+        <div id="status-requests-list"><div class="table-loading">Loading…</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">All Users</div>
+          <div class="filter-bar">
+            <select class="filter-select" id="u-status-filter" onchange="loadApprovals()">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="all-users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ PROFILE ════ -->
+    <div id="page-profile" class="page">
+      <div class="page-header">
+        <div><div class="page-title">My Profile</div><div class="page-sub">Account details and settings</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem" class="profile-layout">
+        <div>
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:1.5rem">
+              <div class="profile-avatar-lg" id="profile-avatar-lg">FA</div>
+              <div>
+                <div style="font-size:18px;font-weight:600" id="profile-fullname">—</div>
+                <div style="margin-top:4px"><span class="badge badge-accent">Finance Admin</span></div>
+              </div>
+            </div>
+            <div class="profile-section-title">Account Info</div>
+            <div class="profile-info-row">
+              <div class="profile-info-label">Full Name</div>
+              <div class="profile-info-value" id="profile-name-val" style="font-family:var(--font);font-size:13px">—</div>
+            </div>
+            <div class="profile-info-row">
+              <div class="profile-info-label">Username</div>
+              <div class="profile-info-value" id="profile-username-val" style="font-family:var(--mono);font-size:13px">—</div>
+            </div>
+            <div class="profile-info-row">
+              <div class="profile-info-label">User ID</div>
+              <div class="profile-info-value" id="profile-id-val" style="font-size:10px;letter-spacing:0.02em">—</div>
+            </div>
+            <div class="profile-info-row">
+              <div class="profile-info-label">Role</div>
+              <div class="profile-info-value" style="font-family:var(--font)">Finance Admin</div>
+            </div>
+            <div style="margin-top:1.25rem">
+              <button class="btn-sm btn-danger-sm" style="width:100%;justify-content:center;padding:10px" onclick="confirmLogout()">⏏ Sign Out</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="profile-section-title">Change Password</div>
+            <div class="field"><label>Current Password</label><input type="password" id="pw-current" placeholder="••••••••"></div>
+            <div class="field"><label>New Password</label><input type="password" id="pw-new" placeholder="••••••••"></div>
+            <div class="field"><label>Confirm New Password</label><input type="password" id="pw-confirm" placeholder="••••••••"></div>
+            <div id="pw-alert"></div>
+            <button class="btn-sm btn-accent" style="width:100%;justify-content:center;padding:10px;margin-top:4px" onclick="changePassword()">Update Password</button>
+          </div>
+
+          <div class="card" style="margin-top:1.25rem">
+            <div class="profile-section-title">Change Username</div>
+            <div class="field">
+              <label>New Username</label>
+              <input type="text" id="un-new" placeholder="new_username" autocapitalize="none" spellcheck="false"
+                oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')">
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">3–30 characters. Lowercase, numbers, underscores.</div>
+            </div>
+            <div id="un-alert"></div>
+            <button class="btn-sm btn-accent" style="width:100%;justify-content:center;padding:10px;margin-top:4px" onclick="changeUsername()">Update Username</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── MEMBER DETAIL MODAL ── -->
+<div class="modal-overlay" id="modal-member">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title" id="member-modal-title">Member Details</div>
+      <button class="modal-close" onclick="discardAndClose()">✕</button>
+    </div>
+    <div class="modal-body" id="member-modal-body">
+      <div class="table-loading">Loading…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONFIRM MODAL ── -->
+<div class="modal-overlay confirm-overlay" id="modal-confirm">
+  <div class="modal confirm-modal">
+    <div class="modal-body" style="padding:28px 24px 24px">
+      <div class="confirm-icon" id="confirm-icon">⚠️</div>
+      <div class="confirm-title" id="confirm-title">Are you sure?</div>
+      <div class="confirm-desc"  id="confirm-desc">This action cannot be undone.</div>
+      <div class="confirm-actions">
+        <button class="btn-sm btn-ghost" onclick="closeModal('modal-confirm')">Cancel</button>
+        <button class="btn-sm btn-danger-sm" id="confirm-ok-btn" onclick="confirmOk()">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════
+let currentUser = null;
+
+const ini = n => (n||'?').split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
+const fmt = v => '₱'+parseFloat(v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}) : '—';
+const fmtDt   = d => d ? new Date(d).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+const monthOf = d => d ? new Date(d+'T00:00:00').toLocaleDateString('en-PH',{month:'short',year:'numeric'}) : '';
+
+let _toast;
+function showToast(msg, type='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.borderLeft = type==='success'?'3px solid var(--success)':type==='error'?'3px solid var(--danger)':'3px solid var(--accent)';
+  el.classList.add('show');
+  clearTimeout(_toast);
+  _toast = setTimeout(()=>el.classList.remove('show'), 3200);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow=''; }
+document.addEventListener('click', e => {
+  if(e.target.classList.contains('modal-overlay') && e.target.id !== 'modal-confirm') discardAndClose();
+});
+
+async function doLogout() { await fetch('/api/auth/logout',{method:'POST'}); location.href='/login'; }
+
+function buildMonthOptions(dates, selId) {
+  const sel = document.getElementById(selId);
+  const cur = sel.value;
+  sel.querySelectorAll('[data-dyn]').forEach(o=>o.remove());
+  [...new Set(dates.map(d=>d.slice(0,7)))].sort().reverse().forEach(m => {
+    const o = document.createElement('option');
+    o.value = m; o.setAttribute('data-dyn','1');
+    o.textContent = monthOf(m+'-01');
+    sel.appendChild(o);
+  });
+  if(cur) sel.value = cur;
+}
+
+// ══════════════════════════════════════════════
+//  CONFIRM MODAL SYSTEM
+// ══════════════════════════════════════════════
+let _confirmCallback = null;
+
+function showConfirm({ icon='⚠️', iconType='warning', title='Are you sure?', desc='This action cannot be undone.', okLabel='Confirm', okClass='btn-danger-sm', onOk }) {
+  const iconEl = document.getElementById('confirm-icon');
+  iconEl.textContent = icon;
+  iconEl.className = `confirm-icon ${iconType}`;
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-desc').textContent = desc;
+  const btn = document.getElementById('confirm-ok-btn');
+  btn.textContent = okLabel;
+  btn.className = `btn-sm ${okClass}`;
+  _confirmCallback = onOk;
+  openModal('modal-confirm');
+}
+
+function confirmOk() {
+  closeModal('modal-confirm');
+  if(_confirmCallback) _confirmCallback();
+  _confirmCallback = null;
+}
+
+function confirmLogout() {
+  showConfirm({
+    icon: '⏏', iconType: 'info',
+    title: 'Sign Out?',
+    desc: 'You will be logged out of Bawz Ledger.',
+    okLabel: 'Sign Out', okClass: 'btn-ghost',
+    onOk: doLogout
+  });
+}
+
+function confirmDeleteSession() {
+  showConfirm({
+    icon: '🗑️', iconType: 'danger',
+    title: 'Delete Session?',
+    desc: 'This will permanently remove the session and all payment records associated with it.',
+    okLabel: 'Delete Session', okClass: 'btn-danger-sm',
+    onOk: deleteCurrentSession
+  });
+}
+
+function confirmDeleteTx(id) {
+  showConfirm({
+    icon: '🗑️', iconType: 'danger',
+    title: 'Delete Transaction?',
+    desc: 'This transaction will be permanently removed from the wallet.',
+    okLabel: 'Delete', okClass: 'btn-danger-sm',
+    onOk: () => deleteTx(id)
+  });
+}
+
+function confirmToggleActivity(userId, newStatus, name) {
+  const goingInactive = newStatus === 'inactive';
+  showConfirm({
+    icon: goingInactive ? '⚫' : '🟢',
+    iconType: goingInactive ? 'warning' : 'success',
+    title: `Set ${name} as ${newStatus}?`,
+    desc: goingInactive
+      ? `${name} will no longer be charged for new training sessions.`
+      : `${name} will be charged for upcoming training sessions.`,
+    okLabel: goingInactive ? 'Set Inactive' : 'Set Active',
+    okClass: goingInactive ? 'btn-warn-sm' : 'btn-success-sm',
+    onOk: () => toggleActivity(userId, newStatus, name)
+  });
+}
+
+function confirmReviewStatusRequest(id, action) {
+  showConfirm({
+    icon: action === 'approved' ? '✅' : '❌',
+    iconType: action === 'approved' ? 'success' : 'danger',
+    title: `${action === 'approved' ? 'Approve' : 'Reject'} Request?`,
+    desc: action === 'approved'
+      ? 'The member\'s activity status will be updated immediately.'
+      : 'The status change request will be rejected.',
+    okLabel: action === 'approved' ? 'Approve' : 'Reject',
+    okClass: action === 'approved' ? 'btn-success-sm' : 'btn-danger-sm',
+    onOk: () => reviewStatusRequest(id, action)
+  });
+}
+
+function confirmSetUserStatus(id, status) {
+  const labels = { approved: { icon: '✅', type: 'success', label: 'Approve User', cls: 'btn-success-sm', desc: 'This user will be able to log in and access their dashboard.' },
+                   rejected: { icon: '❌', type: 'danger',  label: 'Reject User',  cls: 'btn-danger-sm',  desc: 'This user will be denied access to the platform.' },
+                   pending:  { icon: '⏳', type: 'warning', label: 'Reset to Pending', cls: 'btn-warn-sm', desc: 'The user\'s account will be put back in the pending queue.' } };
+  const c = labels[status] || labels.pending;
+  showConfirm({ icon: c.icon, iconType: c.type, title: c.label+'?', desc: c.desc, okLabel: c.label, okClass: c.cls, onOk: () => setUserStatus(id, status) });
+}
+
+function confirmToggleAttendeePayment(id, cur, sid) {
+  const newStatus = cur === 'paid' ? 'unpaid' : 'paid';
+  if(newStatus === 'paid') { toggleAttendeePayment(id, cur, sid); return; } // mark paid — no confirm needed
+  showConfirm({
+    icon: '↩️', iconType: 'warning',
+    title: 'Mark as Unpaid?',
+    desc: 'This will revert the payment and add the fee back to the member\'s debt.',
+    okLabel: 'Mark Unpaid', okClass: 'btn-warn-sm',
+    onOk: () => toggleAttendeePayment(id, cur, sid)
+  });
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.bottom-nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelector(`[data-page="${name}"]`)?.classList.add('active');
+  document.querySelector(`[data-bpage="${name}"]`)?.classList.add('active');
+  ({overview:loadOverview,sessions:loadSessions,members:loadMembers,wallet:loadWallet,approvals:loadApprovalsPage,profile:loadProfile})[name]?.();
+}
+
+// ══════════════════════════════════════════════
+//  OVERVIEW
+// ══════════════════════════════════════════════
+let _ovData = null;
+
+async function loadOverview() {
+  const [r1,r2] = await Promise.all([fetch('/api/admin/overview'),fetch('/api/admin/sessions')]);
+  const {data:ov} = await r1.json();
+  const {data:sessions} = await r2.json();
+  _ovData = {ov, sessions};
+  buildMonthOptions((sessions||[]).map(s=>s.session_date),'ov-month-filter');
+  renderOverview();
+}
+
+function renderOverview() {
+  if(!_ovData) return;
+  const {ov,sessions} = _ovData;
+  const mf = document.getElementById('ov-month-filter').value;
+  const fs = mf ? (sessions||[]).filter(s=>s.session_date.startsWith(mf)) : (sessions||[]);
+
+  document.getElementById('ov-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Sessions</div><div class="stat-value accent">${fs.length}</div><div class="stat-sub">${mf?monthOf(mf+'-01'):'All time'}</div></div>
+    <div class="stat-card"><div class="stat-label">Collected</div><div class="stat-value success">${fmt(ov.total_collected)}</div><div class="stat-sub">${ov.total_paid_entries} paid entries</div></div>
+    <div class="stat-card"><div class="stat-label">Pending Debt</div><div class="stat-value danger">${fmt(ov.total_pending)}</div><div class="stat-sub">${ov.total_unpaid_entries} unpaid</div></div>
+    <div class="stat-card"><div class="stat-label">Members</div><div class="stat-value warning">${ov.members}</div><div class="stat-sub">Approved</div></div>
+  `;
+
+  const recent = fs.slice(0,6);
+  document.getElementById('ov-recent-sessions').innerHTML = recent.length
+    ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Type</th><th>Paid</th><th>Unpaid</th></tr></thead><tbody>
+      ${recent.map(s=>`<tr onclick="showPage('sessions')" style="cursor:pointer">
+        <td style="font-family:var(--mono);font-size:12px">${fmtDate(s.session_date)}</td>
+        <td><span class="badge badge-${s.fee_type==='fixed'?'info':'accent'}">${s.fee_type}</span></td>
+        <td><span class="badge badge-success">${s.paid_count}</span></td>
+        <td><span class="badge badge-danger">${s.unpaid_count}</span></td>
+      </tr>`).join('')}
+    </tbody></table></div>`
+    : `<div class="empty-state"><div class="empty-icon">◷</div><div class="empty-text">No sessions yet</div></div>`;
+
+  const withDebt = (ov.member_summaries||[]).filter(m=>m.total_debt>0).sort((a,b)=>b.total_debt-a.total_debt).slice(0,6);
+  document.getElementById('ov-debt-members').innerHTML = withDebt.length
+    ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Member</th><th>Sessions</th><th>Debt</th></tr></thead><tbody>
+      ${withDebt.map(m=>`<tr onclick="viewMember('${m.id}')" style="cursor:pointer">
+        <td><div style="display:flex;align-items:center;gap:8px"><div class="mini-avatar">${ini(m.full_name)}</div>${m.full_name}</div></td>
+        <td style="font-family:var(--mono)">${m.session_count}</td>
+        <td style="color:var(--danger);font-family:var(--mono)">${fmt(m.total_debt)}</td>
+      </tr>`).join('')}
+    </tbody></table></div>`
+    : `<div class="empty-state"><div class="empty-icon">🎉</div><div class="empty-text">No outstanding debts!</div></div>`;
+}
+
+// ══════════════════════════════════════════════
+//  CALENDAR & SESSIONS
+// ══════════════════════════════════════════════
+let calYear, calMonth, calSelectedDate=null, allSessions=[], currentPanelSessionId=null, currentFeeType='fixed';
+
+function initCal() { const n=new Date(); calYear=n.getFullYear(); calMonth=n.getMonth(); }
+
+function calPrev() { calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCal(); }
+function calNext() { calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCal(); }
+
+function renderCal() {
+  const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-label').textContent = MONTHS[calMonth]+' '+calYear;
+  const firstDay = new Date(calYear,calMonth,1).getDay();
+  const days = new Date(calYear,calMonth+1,0).getDate();
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const sessionDates = new Set(allSessions.map(s=>s.session_date));
+
+  let html = '';
+  for(let i=0;i<firstDay;i++) html+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=days;d++){
+    const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    html+=`<div class="cal-day ${sessionDates.has(ds)?'has-session':''} ${ds===todayStr?'today':''} ${ds===calSelectedDate?'selected':''}" onclick="calSelectDate('${ds}')">${d}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+}
+
+function calSelectDate(ds) {
+  calSelectedDate = ds;
+  renderCal();
+  const daySessions = allSessions.filter(s=>s.session_date===ds);
+  if(daySessions.length) showSessionInPanel(daySessions[0].id);
+  else showNewSessionPanel(ds);
+}
+
+async function loadSessions() {
+  const res = await fetch('/api/admin/sessions');
+  const {data} = await res.json();
+  allSessions = data||[];
+  buildMonthOptions(allSessions.map(s=>s.session_date),'sess-month-filter');
+  if(!calYear) initCal();
+  renderCal();
+  renderSessionList();
+}
+
+function renderSessionList() {
+  const q    = document.getElementById('sess-search').value.toLowerCase();
+  const mf   = document.getElementById('sess-month-filter').value;
+  const feeF = document.getElementById('sess-fee-filter').value;
+
+  let list = allSessions;
+  if(mf)   list = list.filter(s=>s.session_date.startsWith(mf));
+  if(feeF) list = list.filter(s=>s.fee_type===feeF);
+  if(q)    list = list.filter(s=>fmtDate(s.session_date).toLowerCase().includes(q)||s.session_date.includes(q)||(s.title||'').toLowerCase().includes(q));
+
+  const wrap = document.getElementById('sessions-list');
+  if(!list.length){ wrap.innerHTML=`<div class="empty-state"><div class="empty-text">No sessions match filters</div></div>`; return; }
+
+  wrap.innerHTML = list.map(s=>`
+    <div class="session-list-item ${currentPanelSessionId===s.id?'active-item':''}" onclick="showSessionInPanel('${s.id}')">
+      <div>
+        <div class="session-item-title" style="font-family:var(--mono);font-size:13px">${fmtDate(s.session_date)}</div>
+        <div class="session-item-meta">${s.fee_type} · ${fmt(s.computed_fee)}/member</div>
+      </div>
+      <div style="text-align:right;font-size:11px">
+        <span style="color:var(--success)">${s.paid_count}✓</span>
+        <span style="color:var(--danger);margin-left:6px">${s.unpaid_count}✗</span>
+      </div>
+    </div>`).join('');
+}
+
+function showNewSessionPanel(ds) {
+  currentPanelSessionId = null;
+  renderSessionList();
+  ['panel-no-date','panel-view-session'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('panel-new-session').classList.remove('hidden');
+  document.getElementById('panel-date-label').textContent = fmtDate(ds).toUpperCase();
+  fetch('/api/admin/members/activity').then(r=>r.json()).then(({data})=>{
+    document.getElementById('active-count').textContent = (data||[]).filter(m=>m.activity_status==='active').length;
+  });
+}
+
+async function showSessionInPanel(id) {
+  currentPanelSessionId = id;
+  renderSessionList();
+  ['panel-no-date','panel-new-session'].forEach(el=>document.getElementById(el).classList.add('hidden'));
+  const view = document.getElementById('panel-view-session');
+  view.classList.remove('hidden');
+  view.dataset.sessionId = id;
+
+  const res = await fetch(`/api/admin/sessions/${id}`);
+  const {data} = await res.json();
+
+  document.getElementById('view-date-label').textContent = fmtDate(data.session_date).toUpperCase();
+  document.getElementById('view-title').textContent = data.title || fmtDate(data.session_date);
+  document.getElementById('view-fee').textContent = fmt(data.computed_fee);
+  renderAttendees(data.attendees||[]);
+}
+
+function renderAttendees(attendees) {
+  document.getElementById('view-paid-count').textContent   = attendees.filter(a=>a.payment_status==='paid').length;
+  document.getElementById('view-unpaid-count').textContent = attendees.filter(a=>a.payment_status==='unpaid').length;
+
+  document.getElementById('view-attendees').innerHTML = attendees.map(a=>`
+    <div class="member-check-row ${a.payment_status==='paid'?'paid':''}" onclick="confirmToggleAttendeePayment('${a.id}','${a.payment_status}','${currentPanelSessionId}')">
+      <div class="check-box">${a.payment_status==='paid'?'✓':''}</div>
+      <div class="member-check-name">${a.users?.full_name||'—'}</div>
+      <div class="member-check-amount">${fmt(a.fee_amount)}</div>
+    </div>`).join('') || '<div style="color:var(--muted);font-size:12px;text-align:center;padding:1rem">No attendees</div>';
+}
+
+async function toggleAttendeePayment(id, cur, sid) {
+  const ns = cur==='paid'?'unpaid':'paid';
+  const res = await fetch(`/api/admin/attendees/${id}/payment`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({payment_status:ns})});
+  const data = await res.json();
+  if(data.error) return showToast(data.error,'error');
+  showToast(`Marked ${ns}`, ns==='paid'?'success':'');
+  await loadSessions();
+  showSessionInPanel(sid);
+}
+
+function setFeeType(type,btn) {
+  currentFeeType=type;
+  document.querySelectorAll('.fee-type-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('fixed-wrap').classList.toggle('hidden',type!=='fixed');
+  document.getElementById('split-wrap').classList.toggle('hidden',type!=='split');
+}
+
+async function createSession() {
+  const alertEl = document.getElementById('panel-alert');
+  alertEl.innerHTML='';
+  const title = document.getElementById('s-title').value.trim();
+  const fixed  = document.getElementById('s-fixed').value;
+  const rent   = document.getElementById('s-rent').value;
+  const notes  = document.getElementById('s-notes').value.trim();
+
+  if(currentFeeType==='fixed'&&!fixed){alertEl.innerHTML='<div style="color:var(--danger);font-size:12px">Enter fee amount.</div>';return;}
+  if(currentFeeType==='split'&&!rent) {alertEl.innerHTML='<div style="color:var(--danger);font-size:12px">Enter total rent.</div>';return;}
+
+  const res = await fetch('/api/admin/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    title: title||fmtDate(calSelectedDate),
+    session_date:calSelectedDate, fee_type:currentFeeType,
+    fixed_amount:currentFeeType==='fixed'?parseFloat(fixed):null,
+    total_rent:currentFeeType==='split'?parseFloat(rent):null, notes
+  })});
+  const data = await res.json();
+  if(data.error){alertEl.innerHTML=`<div style="color:var(--danger);font-size:12px">${data.error}</div>`;return;}
+  showToast(`Session created — ${data.active_members} member(s) charged`,'success');
+  document.getElementById('s-title').value='';
+  document.getElementById('s-notes').value='';
+  alertEl.innerHTML='';
+  await loadSessions();
+  showSessionInPanel(data.data.id);
+}
+
+async function deleteCurrentSession() {
+  const id = document.getElementById('panel-view-session').dataset.sessionId;
+  const res = await fetch(`/api/admin/sessions/${id}`,{method:'DELETE'});
+  const data = await res.json();
+  if(data.error) return showToast(data.error,'error');
+  showToast('Session deleted');
+  currentPanelSessionId=null;
+  document.getElementById('panel-no-date').classList.remove('hidden');
+  document.getElementById('panel-view-session').classList.add('hidden');
+  await loadSessions();
+}
+
+// ══════════════════════════════════════════════
+//  MEMBERS + MODAL WITH SAVE BUTTON
+// ══════════════════════════════════════════════
+let allMembers = [];
+let _modalMemberId = null;
+let _pendingPaymentChanges = {};
+let _originalPaymentStatus = {};
+
+async function loadMembers() {
+  const res = await fetch('/api/admin/members/activity');
+  const {data} = await res.json();
+  const enriched = await Promise.all((data||[]).map(async m=>{
+    const r = await fetch(`/api/admin/members/${m.id}/detail`);
+    const {data:d} = await r.json();
+    return {...m, total_debt:d?.total_debt||0, total_paid:d?.total_paid||0, session_count:d?.attendees?.length||0};
+  }));
+  allMembers = enriched;
+  renderMembers();
+}
+
+function renderMembers() {
+  const q    = document.getElementById('m-search').value.toLowerCase();
+  const actF = document.getElementById('m-activity-filter').value;
+  const dbtF = document.getElementById('m-debt-filter').value;
+  const rolF = document.getElementById('m-role-filter').value;
+
+  let list = allMembers;
+  if(q)    list = list.filter(m=>m.full_name.toLowerCase().includes(q)||m.username.toLowerCase().includes(q));
+  if(actF) list = list.filter(m=>m.activity_status===actF);
+  if(dbtF==='has_debt') list = list.filter(m=>m.total_debt>0);
+  if(dbtF==='clear')    list = list.filter(m=>m.total_debt===0);
+  if(rolF) list = list.filter(m=>m.role===rolF);
+
+  const tbody = document.getElementById('members-tbody');
+  if(!list.length){tbody.innerHTML='<tr><td colspan="7"><div class="empty-state"><div class="empty-text">No members match</div></div></td></tr>';return;}
+  tbody.innerHTML = list.map(m=>`
+    <tr onclick="viewMember('${m.id}')" style="cursor:pointer">
+      <td><div style="display:flex;align-items:center;gap:10px">
+        <div class="mini-avatar">${ini(m.full_name)}</div>
+        <div><div style="font-weight:500">${m.full_name}</div><div style="font-size:11px;color:var(--muted)">${m.username}</div></div>
+      </div></td>
+      <td><span class="badge ${m.role==='finance_admin'?'badge-accent':'badge-info'}">${m.role==='finance_admin'?'Admin':'Member'}</span></td>
+      <td><span class="badge ${m.activity_status==='active'?'badge-success':'badge-muted'}">${m.activity_status}</span></td>
+      <td style="font-family:var(--mono)">${m.session_count}</td>
+      <td style="color:var(--success);font-family:var(--mono)">${fmt(m.total_paid)}</td>
+      <td style="color:${m.total_debt>0?'var(--danger)':'var(--success)'};font-family:var(--mono)">${fmt(m.total_debt)}</td>
+      <td onclick="event.stopPropagation()">
+        <button class="btn-sm ${m.activity_status==='active'?'btn-warn-sm':'btn-success-sm'}"
+          onclick="confirmToggleActivity('${m.id}','${m.activity_status==='active'?'inactive':'active'}','${m.full_name.replace(/'/g,"\\'")}')">
+          ${m.activity_status==='active'?'Set Inactive':'Set Active'}
+        </button>
+      </td>
+    </tr>`).join('');
+}
+
+async function viewMember(id) {
+  _modalMemberId = id;
+  _pendingPaymentChanges = {};
+  _originalPaymentStatus = {};
+  openModal('modal-member');
+  document.getElementById('member-modal-body').innerHTML='<div class="table-loading">Loading…</div>';
+  await renderMemberModal(id);
+}
+
+async function renderMemberModal(id) {
+  const res = await fetch(`/api/admin/members/${id}/detail`);
+  const {data} = await res.json();
+  document.getElementById('member-modal-title').textContent = data.user.full_name;
+
+  const attendees = data.attendees||[];
+  attendees.forEach(a=>{ _originalPaymentStatus[a.id] = a.payment_status; });
+
+  const history = data.activity_history||[];
+
+  function effectiveStatus(a) {
+    return _pendingPaymentChanges.hasOwnProperty(a.id) ? _pendingPaymentChanges[a.id] : a.payment_status;
+  }
+
+  const totalDebt = attendees.filter(a=>effectiveStatus(a)==='unpaid').reduce((s,a)=>s+parseFloat(a.fee_amount),0);
+  const totalPaid = attendees.filter(a=>effectiveStatus(a)==='paid').reduce((s,a)=>s+parseFloat(a.fee_amount),0);
+  const hasPendingChanges = Object.keys(_pendingPaymentChanges).length > 0;
+
+  document.getElementById('member-modal-body').innerHTML = `
+    <div class="modal-stats">
+      <div class="modal-stat"><div class="modal-stat-val success" id="mm-paid-val">${fmt(totalPaid)}</div><div class="modal-stat-label">Total Paid</div></div>
+      <div class="modal-stat"><div class="modal-stat-val danger"  id="mm-debt-val">${fmt(totalDebt)}</div><div class="modal-stat-label">Total Debt</div></div>
+      <div class="modal-stat"><div class="modal-stat-val accent">${attendees.length}</div><div class="modal-stat-label">Sessions</div></div>
+    </div>
+    <div id="save-bar" style="display:${hasPendingChanges?'flex':'none'};align-items:center;justify-content:space-between;background:var(--warning-dim);border:1px solid rgba(255,188,75,0.3);border-radius:var(--r);padding:10px 14px;margin-bottom:1rem;gap:12px">
+      <div style="font-size:13px;color:var(--warning)">⚡ <span id="save-bar-count">${Object.keys(_pendingPaymentChanges).length}</span> unsaved change(s)</div>
+      <div class="btn-row">
+        <button class="btn-sm btn-ghost" onclick="discardChanges()">Discard</button>
+        <button class="btn-sm btn-accent" onclick="savePaymentChanges()">Save Changes</button>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem">
+      <div style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase">Session Payments</div>
+      <div class="filter-bar">
+        <select class="filter-select" id="mm-status-filter" onchange="renderMemberPaymentRows()" style="font-size:11px;padding:4px 8px">
+          <option value="">All</option>
+          <option value="unpaid">Unpaid</option>
+          <option value="paid">Paid</option>
+        </select>
+      </div>
+    </div>
+    <div id="mm-payment-rows"></div>
+    <div style="margin-top:1.5rem">
+      <div style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.75rem">Activity Status History</div>
+      ${history.length ? `
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Status</th><th>Reason</th><th>Start</th><th>End</th></tr></thead>
+          <tbody>
+            ${history.map((h,i)=>`
+              <tr>
+                <td style="font-family:var(--mono);color:var(--muted)">${history.length-i}</td>
+                <td><span class="badge badge-${h.status==='active'?'success':'muted'}">${h.status}</span></td>
+                <td style="color:var(--muted)">${h.notes||'—'}</td>
+                <td style="font-family:var(--mono);font-size:11px">${fmtDate(h.effective_from)}</td>
+                <td style="font-family:var(--mono);font-size:11px">${h.end_date?fmtDate(h.end_date):'<span style="color:var(--success)">Current</span>'}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : '<div style="color:var(--muted);font-size:13px">No status changes recorded.</div>'}
+    </div>
+  `;
+
+  document.getElementById('modal-member').dataset.attendees = JSON.stringify(attendees);
+  renderMemberPaymentRows();
+}
+
+function renderMemberPaymentRows() {
+  const rawAttendees = JSON.parse(document.getElementById('modal-member').dataset.attendees||'[]');
+  const filter = document.getElementById('mm-status-filter')?.value || '';
+
+  function effectiveStatus(a) {
+    return _pendingPaymentChanges.hasOwnProperty(a.id) ? _pendingPaymentChanges[a.id] : a.payment_status;
+  }
+
+  let list = rawAttendees;
+  if(filter) list = list.filter(a=>effectiveStatus(a)===filter);
+
+  document.getElementById('mm-payment-rows').innerHTML = list.length ? `
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Fee</th><th>Status</th><th>Paid At</th><th>Action</th></tr></thead>
+        <tbody>
+          ${list.map(a=>{
+            const eff = effectiveStatus(a);
+            const changed = _pendingPaymentChanges.hasOwnProperty(a.id);
+            return `<tr style="${changed?'background:rgba(255,188,75,0.05)':''}">
+              <td style="font-family:var(--mono);font-size:11px">${fmtDate(a.training_sessions?.session_date)}</td>
+              <td style="font-family:var(--mono)">${fmt(a.fee_amount)}</td>
+              <td>
+                <span class="badge badge-${eff==='paid'?'success':'danger'}">${eff}</span>
+                ${changed?'<span style="color:var(--warning);font-size:10px;margin-left:4px">●</span>':''}
+              </td>
+              <td style="font-size:11px;color:var(--muted)">${eff==='paid'&&!changed?(a.paid_at?fmtDt(a.paid_at):'—'):(eff==='paid'?'On save':'—')}</td>
+              <td>
+                ${eff==='unpaid'
+                  ? `<button class="btn-sm btn-success-sm" onclick="stagePay('${a.id}','paid')">Mark Paid</button>`
+                  : `<button class="btn-sm btn-danger-sm" onclick="stagePay('${a.id}','unpaid')">Unpay</button>`}
+              </td>
+            </tr>`;}).join('')}
+        </tbody>
+      </table>
+    </div>` : `<div style="color:var(--muted);font-size:13px;padding:1rem 0">No sessions match filter.</div>`;
+}
+
+function stagePay(attendeeId, newStatus) {
+  const orig = _originalPaymentStatus[attendeeId];
+  if(newStatus === orig) delete _pendingPaymentChanges[attendeeId];
+  else _pendingPaymentChanges[attendeeId] = newStatus;
+  updateSaveBar();
+  renderMemberPaymentRows();
+  updateModalStats();
+}
+
+function updateSaveBar() {
+  const count = Object.keys(_pendingPaymentChanges).length;
+  const bar = document.getElementById('save-bar');
+  if(bar) {
+    bar.style.display = count>0 ? 'flex' : 'none';
+    const ct = document.getElementById('save-bar-count');
+    if(ct) ct.textContent = count;
+  }
+}
+
+function updateModalStats() {
+  const rawAttendees = JSON.parse(document.getElementById('modal-member').dataset.attendees||'[]');
+  function eff(a){ return _pendingPaymentChanges.hasOwnProperty(a.id)?_pendingPaymentChanges[a.id]:a.payment_status; }
+  const debt = rawAttendees.filter(a=>eff(a)==='unpaid').reduce((s,a)=>s+parseFloat(a.fee_amount),0);
+  const paid = rawAttendees.filter(a=>eff(a)==='paid').reduce((s,a)=>s+parseFloat(a.fee_amount),0);
+  const dv = document.getElementById('mm-debt-val'); if(dv) dv.textContent=fmt(debt);
+  const pv = document.getElementById('mm-paid-val'); if(pv) pv.textContent=fmt(paid);
+}
+
+async function savePaymentChanges() {
+  if(!Object.keys(_pendingPaymentChanges).length) return;
+  const updates = Object.entries(_pendingPaymentChanges).map(([id,payment_status])=>({id,payment_status}));
+  const res = await fetch('/api/admin/attendees/bulk-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({updates})});
+  const data = await res.json();
+  if(data.error) return showToast(data.error,'error');
+  showToast(`${data.count} payment(s) saved`,'success');
+  _pendingPaymentChanges={};
+  await renderMemberModal(_modalMemberId);
+  if(allMembers.length) loadMembers();
+}
+
+function discardChanges() {
+  _pendingPaymentChanges={};
+  renderMemberModal(_modalMemberId);
+}
+
+function discardAndClose() {
+  if(Object.keys(_pendingPaymentChanges).length>0) {
+    showConfirm({
+      icon:'↩️', iconType:'warning',
+      title:'Discard Changes?',
+      desc:'You have unsaved payment changes. Discard and close?',
+      okLabel:'Discard', okClass:'btn-warn-sm',
+      onOk:()=>{ _pendingPaymentChanges={}; closeModal('modal-member'); }
+    });
+    return;
+  }
+  closeModal('modal-member');
+}
+
+async function toggleActivity(userId, newStatus, name) {
+  const res = await fetch(`/api/admin/users/${userId}/activity`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({activity_status:newStatus})});
+  const data = await res.json();
+  if(data.error) return showToast(data.error,'error');
+  showToast(`${name} is now ${newStatus}`,'success');
+  loadMembers();
+}
+
+// ══════════════════════════════════════════════
+//  WALLET
+// ══════════════════════════════════════════════
+let walletTxType = 'income';
+function setTxType(type,btn) { walletTxType=type; document.querySelectorAll('.entry-type-tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+
+async function loadWallet() {
+  const res = await fetch('/api/admin/wallet');
+  const {data,summary} = await res.json();
+
+  document.getElementById('wallet-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Income</div><div class="stat-value success">${fmt(summary.income)}</div></div>
+    <div class="stat-card"><div class="stat-label">Expenses</div><div class="stat-value danger">${fmt(summary.expense)}</div></div>
+    <div class="stat-card"><div class="stat-label">Net Balance</div><div class="stat-value ${summary.balance>=0?'success':'danger'}">${fmt(summary.balance)}</div></div>
+  `;
+
+  buildMonthOptions((data||[]).map(t=>t.transaction_date),'tx-month-filter');
+  const tf = document.getElementById('tx-type-filter').value;
+  const mf = document.getElementById('tx-month-filter').value;
+  let list = data||[];
+  if(tf) list=list.filter(t=>t.type===tf);
+  if(mf) list=list.filter(t=>t.transaction_date.startsWith(mf));
+
+  const tbody = document.getElementById('wallet-tbody');
+  tbody.innerHTML = list.length ? list.map(t=>`
+    <tr>
+      <td style="font-family:var(--mono);font-size:11px">${fmtDate(t.transaction_date)}</td>
+      <td><span class="badge badge-${t.type==='income'?'success':'danger'}">${t.type}</span></td>
+      <td>${t.category}</td>
+      <td>${t.description}</td>
+      <td style="color:${t.type==='income'?'var(--success)':'var(--danger)'};font-family:var(--mono)">${fmt(t.amount)}</td>
+      <td><button class="delete-entry-btn" onclick="confirmDeleteTx('${t.id}')">✕</button></td>
+    </tr>`).join('')
+    : '<tr><td colspan="6"><div class="empty-state"><div class="empty-text">No transactions</div></div></td></tr>';
+}
+
+async function addTransaction() {
+  const alertEl=document.getElementById('tx-alert'); alertEl.innerHTML='';
+  const cat=document.getElementById('tx-category').value.trim();
+  const desc=document.getElementById('tx-desc').value.trim();
+  const amt=document.getElementById('tx-amount').value;
+  const date=document.getElementById('tx-date').value;
+  if(!cat||!desc||!amt){alertEl.innerHTML='<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">All fields required.</div>';return;}
+  const res=await fetch('/api/admin/wallet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:walletTxType,category:cat,description:desc,amount:parseFloat(amt),transaction_date:date||new Date().toISOString().split('T')[0]})});
+  const data=await res.json();
+  if(data.error){alertEl.innerHTML=`<div style="color:var(--danger);font-size:12px">${data.error}</div>`;return;}
+  showToast('Transaction saved','success');
+  document.getElementById('tx-category').value='';
+  document.getElementById('tx-desc').value='';
+  document.getElementById('tx-amount').value='';
+  alertEl.innerHTML='';
+  loadWallet();
+}
+
+async function deleteTx(id) {
+  const res=await fetch(`/api/admin/wallet/${id}`,{method:'DELETE'});
+  const data=await res.json();
+  if(data.error) return showToast(data.error,'error');
+  showToast('Deleted');
+  loadWallet();
+}
+
+// ══════════════════════════════════════════════
+//  APPROVALS PAGE
+// ══════════════════════════════════════════════
+async function loadApprovalsPage() {
+  await Promise.all([loadApprovals(), loadStatusRequests()]);
+}
+
+async function loadApprovals() {
+  const res = await fetch('/api/admin/users');
+  const {data} = await res.json();
+  const pending = (data||[]).filter(u=>u.status==='pending');
+
+  const badge = document.getElementById('notif-badge');
+  const mobBadge = document.getElementById('mob-notif-badge');
+  const scrPending = await fetch('/api/admin/status-requests?status=pending').then(r=>r.json());
+  const totalBadge = pending.length + (scrPending.data||[]).length;
+  badge.textContent = totalBadge;
+  badge.classList.toggle('hidden', totalBadge===0);
+  mobBadge.textContent = totalBadge;
+  mobBadge.classList.toggle('hidden', totalBadge===0);
+
+  const pendDiv = document.getElementById('pending-accounts-list');
+  pendDiv.innerHTML = pending.length ? pending.map(u=>`
+    <div class="approval-item">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="mini-avatar">${ini(u.full_name)}</div>
+        <div><div style="font-weight:500">${u.full_name}</div>
+             <div style="font-size:11px;color:var(--muted)">${u.username} · ${fmtDate(u.created_at)}</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-sm btn-success-sm" onclick="confirmSetUserStatus('${u.id}','approved')">Approve</button>
+        <button class="btn-sm btn-danger-sm"  onclick="confirmSetUserStatus('${u.id}','rejected')">Reject</button>
+      </div>
+    </div>`).join('')
+    : '<div class="empty-state"><div class="empty-text">No pending account requests 🎉</div></div>';
+
+  const sf = document.getElementById('u-status-filter').value;
+  const filtered = sf ? (data||[]).filter(u=>u.status===sf) : (data||[]);
+  document.getElementById('all-users-tbody').innerHTML = filtered.map(u=>`
+    <tr>
+      <td style="font-weight:500">${u.full_name}</td>
+      <td style="color:var(--muted)">${u.username}</td>
+      <td><span class="badge ${u.role==='finance_admin'?'badge-accent':'badge-info'}">${u.role==='finance_admin'?'Finance Admin':'Member'}</span></td>
+      <td><span class="badge badge-${u.status==='approved'?'success':u.status==='pending'?'warning':'danger'}">${u.status}</span></td>
+      <td style="font-family:var(--mono);font-size:11px">${fmtDate(u.created_at)}</td>
+      <td>${u.id!==currentUser?.id?`<div class="btn-row">
+        ${u.status!=='approved'?`<button class="btn-sm btn-success-sm" onclick="confirmSetUserStatus('${u.id}','approved')">Approve</button>`:''}
+        ${u.status!=='rejected'?`<button class="btn-sm btn-danger-sm"  onclick="confirmSetUserStatus('${u.id}','rejected')">Reject</button>`:''}
+        ${u.status!=='pending' ?`<button class="btn-sm btn-ghost"       onclick="confirmSetUserStatus('${u.id}','pending')">Reset</button>`:''}
+      </div>`:'<span style="font-size:11px;color:var(--muted)">You</span>'}</td>
+    </tr>`).join('');
+}
+
+async function loadStatusRequests() {
+  const filter = document.getElementById('scr-filter')?.value || 'pending';
+  const res = await fetch(`/api/admin/status-requests?status=${filter}`);
+  const {data} = await res.json();
+
+  const wrap = document.getElementById('status-requests-list');
+  if(!data||!data.length){
+    wrap.innerHTML='<div class="empty-state"><div class="empty-text">No requests</div></div>';
+    return;
+  }
+
+  wrap.innerHTML = `<div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Member</th><th>Requesting</th><th>Reason</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    ${data.map(r=>`
+      <tr>
+        <td><div style="display:flex;align-items:center;gap:8px">
+          <div class="mini-avatar">${ini(r.users?.full_name||'?')}</div>${r.users?.full_name||'—'}
+        </div></td>
+        <td><span class="badge ${r.requested_status==='active'?'badge-success':'badge-muted'}">${r.requested_status}</span></td>
+        <td style="color:var(--muted)">${r.reason||'—'}</td>
+        <td style="font-family:var(--mono);font-size:11px">${fmtDate(r.created_at)}</td>
+        <td><span class="badge badge-${r.approval_status==='approved'?'success':r.approval_status==='rejected'?'danger':'warning'}">${r.approval_status}</span></td>
+        <td>${r.approval_status==='pending'?`<div class="btn-row">
+          <button class="btn-sm btn-success-sm" onclick="confirmReviewStatusRequest('${r.id}','approved')">Approve</button>
+          <button class="btn-sm btn-danger-sm"  onclick="confirmReviewStatusRequest('${r.id}','rejected')">Reject</button>
+        </div>`:''}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+async function reviewStatusRequest(id, action) {
+  const res = await fetch(`/api/admin/status-requests/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({approval_status:action})});
+  const data = await res.json();
+  if(data.error) return showToast(data.error,'error');
+  showToast(`Request ${action}`,'success');
+  loadApprovalsPage();
+}
+
+async function setUserStatus(id, status) {
+  const res = await fetch(`/api/admin/users/${id}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+  const data = await res.json();
+  if(data.error) return showToast(data.error,'error');
+  showToast(`User ${status}`,status==='approved'?'success':'');
+  loadApprovals();
+}
+
+// ══════════════════════════════════════════════
+//  PROFILE
+// ══════════════════════════════════════════════
+function loadProfile() {
+  if (!currentUser) return;
+  document.getElementById('profile-avatar-lg').textContent = ini(currentUser.full_name);
+  document.getElementById('profile-fullname').textContent  = currentUser.full_name;
+  document.getElementById('profile-name-val').textContent  = currentUser.full_name;
+  document.getElementById('profile-id-val').textContent    = currentUser.id;
+  const unEl = document.getElementById('profile-username-val');
+  if (unEl) unEl.textContent = currentUser.username || '—';
+}
+
+async function changeUsername() {
+  const alertEl = document.getElementById('un-alert');
+  alertEl.innerHTML = '';
+  const new_username = document.getElementById('un-new').value.trim();
+  if (!new_username) {
+    alertEl.innerHTML = '<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">Username required.</div>'; return;
+  }
+  const res = await fetch('/api/auth/change-username', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ new_username })
+  });
+  const data = await res.json();
+  if (data.error) {
+    alertEl.innerHTML = `<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">${data.error}</div>`; return;
+  }
+  showToast('Username updated', 'success');
+  document.getElementById('un-new').value = '';
+  alertEl.innerHTML = '';
+  // Refresh user info from server
+  const { user } = await fetch('/api/auth/me').then(r => r.json());
+  if (user) { currentUser = user; loadProfile(); }
+}
+
+async function changePassword() {
+  const alertEl = document.getElementById('pw-alert');
+  alertEl.innerHTML = '';
+  const current = document.getElementById('pw-current').value;
+  const newPw   = document.getElementById('pw-new').value;
+  const confirm = document.getElementById('pw-confirm').value;
+
+  if(!current || !newPw || !confirm) {
+    alertEl.innerHTML='<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">All fields are required.</div>'; return;
+  }
+  if(newPw !== confirm) {
+    alertEl.innerHTML='<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">New passwords do not match.</div>'; return;
+  }
+  if(newPw.length < 6) {
+    alertEl.innerHTML='<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">Password must be at least 6 characters.</div>'; return;
+  }
+
+  const res = await fetch('/api/auth/change-password', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ current_password: current, new_password: newPw })
+  });
+  const data = await res.json();
+  if(data.error) { alertEl.innerHTML=`<div style="color:var(--danger);font-size:12px;margin-bottom:0.5rem">${data.error}</div>`; return; }
+
+  showToast('Password updated successfully', 'success');
+  document.getElementById('pw-current').value='';
+  document.getElementById('pw-new').value='';
+  document.getElementById('pw-confirm').value='';
+  alertEl.innerHTML='';
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+async function init() {
+  const {user} = await fetch('/api/auth/me').then(r=>r.json());
+  if(!user) return location.href='/login';
+  currentUser = user;
+  document.getElementById('sidebar-name').textContent = user.full_name;
+  document.getElementById('sidebar-avatar').textContent = ini(user.full_name);
+  document.getElementById('mob-avatar').textContent = ini(user.full_name);
+  document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+  initCal();
+  loadOverview();
+  Promise.all([
+    fetch('/api/admin/users').then(r=>r.json()),
+    fetch('/api/admin/status-requests?status=pending').then(r=>r.json())
+  ]).then(([users,reqs])=>{
+    const p = (users.data||[]).filter(u=>u.status==='pending').length + (reqs.data||[]).length;
+    const b = document.getElementById('notif-badge');
+    const mb = document.getElementById('mob-notif-badge');
+    b.textContent=p; b.classList.toggle('hidden',p===0);
+    mb.textContent=p; mb.classList.toggle('hidden',p===0);
+  });
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+  <div style="width:100%;max-width:400px">
+    <div class="auth-card">
+      <div class="auth-logo">Bawz Ledger</div>
+      <div class="auth-tagline">Bawz payment tracker</div>
+      <div id="alert-box"></div>
+      <div class="field"><label>Username</label><input type="text" id="username" placeholder="your_username" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><label>Password</label><input type="password" id="password" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn-primary" onclick="login()">Sign In</button>
+      <div style="text-align:center;margin-top:1rem;font-size:13px;color:var(--muted)">
+        No account? <a href="/register" style="color:var(--accent)">Request Access</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    async function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const box = document.getElementById('alert-box');
+      box.innerHTML = '';
+      if (!username || !password) {
+        box.innerHTML = '<div class="auth-msg error">Please enter your username and password.</div>';
+        return;
+      }
+      const res = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (data.error) {
+  box.innerHTML = `<div class="auth-msg error">${data.error}</div>`;
+} else if (data.redirect) {
+  location.href = data.redirect;
+} else {
+  box.innerHTML = `<div class="auth-msg error">Login succeeded but no redirect provided.</div>`;
+}
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+  </script>
+</body>
+</html>
