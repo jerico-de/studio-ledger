@@ -158,7 +158,7 @@ router.get('/members/activity', async (req, res) => {
       .from('users')
       .select('id, full_name, username, status, role')
       .eq('status', 'approved')
-      .in('role', ['member', 'finance_admin'])
+      .in('role', ['member'])
       .order('full_name');
 
     const memberStatuses = await Promise.all(users.map(async (u) => {
@@ -266,9 +266,8 @@ router.post('/sessions', async (req, res) => {
     if (!title || !session_date || !fee_type)
       return res.json({ error: 'title, session_date, fee_type required' });
 
-    // Get active members (with finance_admin) at the session date
     const { data: approved_users } = await supabase
-      .from('users').select('id').eq('status', 'approved').in('role', ['member', 'finance_admin']);
+      .from('users').select('id').eq('status', 'approved').in('role', ['member']);
 
     const activeMembers = await Promise.all((approved_users || []).map(async (u) => {
       const status = await getActivityStatus(u.id, session_date);
@@ -375,7 +374,7 @@ router.get('/overview', async (req, res) => {
 
     const { data: members } = await supabase
       .from('users').select('id, full_name').eq('status', 'approved')
-      .in('role', ['member', 'finance_admin']);
+      .in('role', ['member']);
 
     const member_summaries = (members || []).map(m => {
       const mA = (allAttendees || []).filter(a => a.user_id === m.id);
